@@ -11,5 +11,9 @@ it('build and deployment use patched Node including the separate deploy job', ()
   expect(readFileSync('.npmrc', 'utf8')).toContain('engine-strict=true');
   expect(readFileSync('netlify.toml', 'utf8')).toContain('NODE_VERSION = "24.22.1"');
   const workflow = readFileSync('.github/workflows/deploy.yaml', 'utf8');
-  expect(workflow.match(/node-version-file: .nvmrc/g)).toHaveLength(2);
+  expect(workflow).toMatch(/ComPears\/automation\/\.github\/workflows\/node-ci\.yml@[a-f0-9]{40}/);
+  expect(workflow).toContain('project: frontend');
+  expect(workflow).toContain('needs: shared_ci');
+  expect(workflow).toContain('run: test "$RESULT" = success');
+  expect(workflow.match(/node-version-file: .nvmrc/g)).toHaveLength(1); // separate deployment runtime
 });
