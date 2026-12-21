@@ -2,6 +2,7 @@ import React, { useLayoutEffect } from 'react';
 import { Outlet, useParams, useLocation } from 'react-router-dom';
 import { CountryProvider, VALID_COUNTRY_CODES, CountryCode } from '../context/CountryContext';
 import { LanguageProvider, LanguageCode } from '../context/LanguageContext';
+import { Box } from '@mui/material';
 import InstallPrompt from './InstallPrompt';
 import NotFoundPage from './NotFoundPage';
 import { useComparisonStore } from '../store/comparisonStore';
@@ -108,7 +109,9 @@ export const CountryLayout: React.FC = () => {
       <LanguageProvider initialLanguage={language}>
         <CountryScopedState countryCode={countryCode as CountryCode} />
         <DefaultRouteSeo countryCode={countryCode as CountryCode} />
-        <Outlet />
+        <Box sx={{ pb: { xs: 'calc(68px + env(safe-area-inset-bottom))', sm: 0 } }}>
+          <Outlet />
+        </Box>
         <InstallPrompt />
       </LanguageProvider>
     </CountryProvider>

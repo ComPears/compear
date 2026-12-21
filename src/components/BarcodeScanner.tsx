@@ -251,9 +251,11 @@ export const BarcodeScanButton: React.FC<BarcodeScanButtonProps> = ({
         startIcon={<QrCodeScannerIcon />}
         onClick={() => setOpen(true)}
         disabled={disabled}
-        sx={{ minHeight: 56, px: 2, flexShrink: 0 }}
+        aria-label={t('search.scanButton')}
+        sx={{ minHeight: 56, px: { xs: 1.25, sm: 2 }, flexShrink: 0 }}
       >
-        {t('search.scanButton')}
+        <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>Scan</Box>
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{t('search.scanButton')}</Box>
       </Button>
       <BarcodeScannerDialog
         open={open}

@@ -25,31 +25,16 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import ShareIcon from '@mui/icons-material/Share';
-import { useBasketStore, BasketItem } from '../store/basketStore';
+import { WeeklyList } from '../components/WeeklyList';
+import { BasketComparison } from '../components/BasketComparison';
+import { lineCost } from '../utils/basketPlan';
+import { useBasketStore } from '../store/basketStore';
 import AppNavBar from '../components/AppNavBar';
 import Footer from '../components/Footer';
 import { ShareListDialog } from '../components/ShareListDialog';
 import { useLanguage } from '../context/LanguageContext';
 import { useCountry } from '../context/CountryContext';
 import { formatMoney } from '../utils/formatMoney';
-
-function totalCheapestPerItem(items: BasketItem[]): number {
-  return items.reduce((sum, i) => sum + i.product.effectivePrice * i.quantity, 0);
-}
-
-function bestSingleStoreTotal(items: BasketItem[]): { total: number; store: string } | null {
-  const byStore = new Map<string, number>();
-  for (const item of items) {
-    const store = item.product.store;
-    const current = byStore.get(store) ?? 0;
-    byStore.set(store, current + item.product.effectivePrice * item.quantity);
-  }
-  let best: { total: number; store: string } | null = null;
-  byStore.forEach((total, store) => {
-    if (best === null || total < best.total) best = { total, store };
-  });
-  return best;
-}
 
 export const BasketPage: React.FC = () => {
   const { items, remove, setQuantity, clear } = useBasketStore();
@@ -80,17 +65,12 @@ export const BasketPage: React.FC = () => {
         productName: i.product.productName,
         store: i.product.store,
         quantity: i.quantity,
-        effectivePrice: i.product.effectivePrice,
+        effectivePrice: lineCost(i.product, i.quantity) / i.quantity / 100,
       })),
     [items]
   );
 
-  const cheapestPerItemTotal = useMemo(() => totalCheapestPerItem(items), [items]);
-  const singleStore = useMemo(() => bestSingleStoreTotal(items), [items]);
-  const singleStoreTotal = singleStore?.total ?? 0;
-  const savings = singleStoreTotal > 0 && cheapestPerItemTotal < singleStoreTotal
-    ? singleStoreTotal - cheapestPerItemTotal
-    : 0;
+  const selectionTotal = items.reduce((sum, item) => sum + lineCost(item.product, item.quantity), 0) / 100;
   const money = (n: number) => formatMoney(n, country.code);
 
   if (items.length === 0) {
@@ -110,6 +90,7 @@ export const BasketPage: React.FC = () => {
             <Typography color="text.secondary" sx={{ mb: 3 }}>
               {t('basket.empty')}
             </Typography>
+            <WeeklyList key={country.code} />
             <Button
               variant="contained"
               size="large"
@@ -141,6 +122,16 @@ export const BasketPage: React.FC = () => {
           {t('basket.title')}
         </Typography>
 
+        <Paper variant="outlined" sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+          <Box>
+            <Typography fontWeight={750}>{t('shop.total')}</Typography>
+            <Typography variant="caption" color="text.secondary">{t('shop.priceNote')}</Typography>
+            {items.some(i => i.product.priceType === 'loyalty') && <Typography variant="body2">{t('shop.member')}</Typography>}
+          </Box>
+          <Typography color="primary.dark" fontWeight={850} fontSize="1.5rem">{money(selectionTotal)}</Typography>
+        </Paper>
+        <WeeklyList key={country.code} />
+        <BasketComparison key={JSON.stringify([country.code, ...items.map(i => i.product.id)])} items={items} />
         <Card variant="outlined" sx={{ mb: 2 }}>
           <CardContent>
             <Box sx={{ display: 'flex', gap: 2, alignItems: { xs: 'stretch', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' } }}>
@@ -162,14 +153,14 @@ export const BasketPage: React.FC = () => {
               <Box sx={{ mt: 2 }}>
                 <LinearProgress
                   variant="determinate"
-                  color={cheapestPerItemTotal > budget ? 'error' : 'primary'}
-                  value={Math.min(100, (cheapestPerItemTotal / budget) * 100)}
+                  color={selectionTotal > budget ? 'error' : 'primary'}
+                  value={Math.min(100, (selectionTotal / budget) * 100)}
                   sx={{ height: 8, borderRadius: 8, mb: 1 }}
                 />
-                <Alert severity={cheapestPerItemTotal > budget ? 'warning' : 'success'}>
-                  {cheapestPerItemTotal > budget
-                    ? t('basket.budgetOver').replace('{amount}', money(cheapestPerItemTotal - budget))
-                    : t('basket.budgetRemaining').replace('{amount}', money(budget - cheapestPerItemTotal))}
+                <Alert severity={selectionTotal > budget ? 'warning' : 'success'}>
+                  {selectionTotal > budget
+                    ? t('basket.budgetOver').replace('{amount}', money(selectionTotal - budget))
+                    : t('basket.budgetRemaining').replace('{amount}', money(budget - selectionTotal))}
                 </Alert>
               </Box>
             )}
@@ -189,7 +180,7 @@ export const BasketPage: React.FC = () => {
                       {product.store}
                     </Typography>
                     <Typography variant="h6" color="success.main" fontWeight={700}>
-                      {money(product.effectivePrice * quantity)}
+                      {money(lineCost(product, quantity) / 100)}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -214,7 +205,7 @@ export const BasketPage: React.FC = () => {
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Typography variant="caption" color="text.secondary">
-                        {money(product.effectivePrice)} {t('basket.each')}
+                        {money(lineCost(product, quantity) / quantity / 100)} {t('basket.each')}
                       </Typography>
                       <IconButton
                         size="small"
@@ -248,7 +239,7 @@ export const BasketPage: React.FC = () => {
                   <TableRow key={product.id}>
                     <TableCell>{product.productName}</TableCell>
                     <TableCell>{product.store}</TableCell>
-                    <TableCell align="right">{money(product.effectivePrice)}</TableCell>
+                    <TableCell align="right">{money(lineCost(product, quantity) / quantity / 100)}</TableCell>
                     <TableCell align="center">
                       <IconButton
                         size="small"
@@ -269,7 +260,7 @@ export const BasketPage: React.FC = () => {
                       </IconButton>
                     </TableCell>
                     <TableCell align="right">
-                      {money(product.effectivePrice * quantity)}
+                      {money(lineCost(product, quantity) / 100)}
                     </TableCell>
                     <TableCell>
                       <IconButton
@@ -288,23 +279,6 @@ export const BasketPage: React.FC = () => {
           </TableContainer>
         )}
 
-        <Card variant="outlined">
-          <CardContent>
-            <Typography variant="subtitle2" gutterBottom>
-              {t('basket.optionSplit')}
-            </Typography>
-            <Typography variant="h6">{money(cheapestPerItemTotal)}</Typography>
-            <Typography variant="subtitle2" sx={{ mt: 2 }} gutterBottom>
-              {t('basket.optionSingle')} {singleStore ? `(${singleStore.store})` : ''}
-            </Typography>
-            <Typography variant="h6">{money(singleStoreTotal)}</Typography>
-            {savings > 0 && (
-              <Typography color="primary" sx={{ mt: 2 }} fontWeight="bold">
-                {t('basket.savings').replace('{amount}', money(savings))}
-              </Typography>
-            )}
-          </CardContent>
-        </Card>
         <Button
           variant="outlined"
           color="error"

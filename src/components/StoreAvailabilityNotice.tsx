@@ -17,13 +17,11 @@ export default function StoreAvailabilityNotice({ stores }: { stores?: StoreInfo
     }).catch(() => { /* Do not claim availability when the status request fails. */ });
     return () => { cancelled = true; };
   }, [country.code, stores]);
-  const allStores = stores ?? loaded;
-  const unavailable = allStores.filter((store) => !isStoreAvailable(store));
-  if (!unavailable.length) return null;
-  const allUnavailable = unavailable.length === allStores.length;
+  const allStores = (stores ?? loaded).filter(store => store.unavailableReason !== 'retailer_retired');
+  if (!allStores.length || allStores.some(isStoreAvailable)) return null;
   return (
-    <Alert severity={allUnavailable ? 'warning' : 'info'} role="status" sx={{ my: 2, textAlign: 'left', overflowWrap: 'anywhere' }}>
-      {t(allUnavailable ? 'stores.allPriceDataUnavailable' : 'stores.priceDataUnavailable').replace('{stores}', unavailable.map((store) => store.name).join(', '))}
+    <Alert severity="warning" role="status" sx={{ my: 2, textAlign: 'left', overflowWrap: 'anywhere' }}>
+      {t('stores.allPriceDataUnavailable')}
     </Alert>
   );
 }

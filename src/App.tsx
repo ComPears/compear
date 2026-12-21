@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { toSupermarketShortName } from './utils/productMapper';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   Container,
   Typography,
@@ -17,7 +18,7 @@ import { useCountry } from './context/CountryContext';
 import { useLanguage } from './context/LanguageContext';
 import { useComparisonStore } from './store/comparisonStore';
 import { useBasketStore } from './store/basketStore';
-import { fetchProduct, fetchStores, isStoreAvailable, StoreInfo } from './api/client';
+import { fetchStores, isStoreAvailable, StoreInfo } from './api/client';
 import StoreAvailabilityNotice from './components/StoreAvailabilityNotice';
 import { ShoppingPrinciples } from './components/ShoppingPrinciples';
 import { GuideShelf } from './components/GuideShelf';
@@ -48,10 +49,9 @@ const App: React.FC = () => {
   const addGrocery = useComparisonStore((s) => s.add);
   const removeGrocery = useComparisonStore((s) => s.remove);
   const clearComparison = useComparisonStore((s) => s.clear);
-  const basketItems = useBasketStore((s) => s.items);
-  const addToBasket = useBasketStore((s) => s.add);
   const removeFromBasket = useBasketStore((s) => s.remove);
   const clearBasket = useBasketStore((s) => s.clear);
+  const [searching, setSearching] = useState(false);
   const [searchResetKey, setSearchResetKey] = useState(0);
   const [waitlistEmail, setWaitlistEmail] = useState('');
   const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'sent' | 'local'>(() =>
@@ -59,7 +59,6 @@ const App: React.FC = () => {
   );
   const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
   const [catalogStores, setCatalogStores] = useState<StoreInfo[]>([]);
-  const migratedComparisonRef = useRef(false);
 
   useEffect(() => {
     setWaitlistStatus(readWaitlistStatus(country.code));
@@ -98,23 +97,6 @@ const App: React.FC = () => {
   const updatedToday = catalogFreshness
     ? catalogFreshness.toDateString() === new Date().toDateString()
     : false;
-
-  useEffect(() => {
-    if (migratedComparisonRef.current || !country.available) return;
-    migratedComparisonRef.current = true;
-
-    const basketIds = new Set(basketItems.map((item) => item.product.id));
-    const missingProductIds = groceries
-      .map((grocery) => grocery.productId)
-      .filter((id): id is string => Boolean(id) && !basketIds.has(id as string));
-
-    void Promise.allSettled(
-      missingProductIds.map(async (productId) => {
-        const product = await fetchProduct(productId, country.code);
-        addToBasket(product);
-      })
-    );
-  }, [country.available, country.code, groceries, basketItems, addToBasket]);
 
   const handleClearAll = () => {
     if (!window.confirm(t('app.clearAllConfirm'))) return;
@@ -259,7 +241,7 @@ const App: React.FC = () => {
           </Box>
         ) : (
           <>
-            {groceries.length === 0 && (
+            {!searching && groceries.length === 0 && (
               <Box
                 className="cp-fade-up"
                 sx={{
@@ -272,7 +254,7 @@ const App: React.FC = () => {
                 <Typography
                   variant="h1"
                   sx={{
-                    fontSize: { xs: '2.3rem', sm: '3rem', md: '3.5rem' },
+                    fontSize: { xs: 'clamp(1.75rem, 7.8vw, 2.3rem)', sm: '3rem', md: '3.5rem' },
                     lineHeight: 1.05,
                     color: 'primary.dark',
                     mb: 2,
@@ -316,7 +298,7 @@ const App: React.FC = () => {
                   : {}),
               }}
             >
-              {groceries.length > 0 && (
+              {groceries.length > 0 && !searching && (
                 <>
                   <Typography variant="h5" component="h1" gutterBottom fontWeight={600}>
                     {t('app.compareHeading')}
@@ -328,13 +310,14 @@ const App: React.FC = () => {
               )}
               <ProductSearch
                 key={searchResetKey}
+                onSearching={setSearching}
                 onAddGrocery={addGrocery}
                 onResetComparison={clearComparison}
                 showEmptyGuide={groceries.length === 0}
                 showRequirements
               />
             </Box>
-            {groceries.length === 0 && <Box sx={{ textAlign: "center", mb: 3 }}>
+            {groceries.length === 0 && !searching && <Box sx={{ textAlign: "center", mb: 3 }}>
                 <StoreAvailabilityNotice stores={catalogStores} />
                 {catalogProductCount > 0 && (
                   <Stack
@@ -386,7 +369,9 @@ const App: React.FC = () => {
                   sx={{ flexWrap: 'wrap', rowGap: 1, mb: 0.5 }}
                   aria-label={t('app.storesCovered')}
                 >
-                  {storeMarks.map((store) => (
+                  {storeMarks.filter(mark => catalogStores.some(store =>
+                    isStoreAvailable(store) && toSupermarketShortName(store.name) === mark.name
+                  )).map((store) => (
                     <Avatar
                       key={store.id}
                       src={store.logo}

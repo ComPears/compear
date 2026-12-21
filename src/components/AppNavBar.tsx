@@ -15,6 +15,7 @@ import {
   Box,
   Menu,
 } from '@mui/material';
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
@@ -45,6 +46,7 @@ export const AppNavBar: React.FC<AppNavBarProps> = ({
   const { country, setCountry } = useCountry();
   const { language, setLanguage, t } = useLanguage();
   const theme = useTheme();
+  const compact = useMediaQuery(theme.breakpoints.down('sm'));
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
   const basketCount = useBasketStore((s) => s.items.length);
   const [suggestionDialogOpen, setSuggestionDialogOpen] = useState(false);
@@ -180,7 +182,7 @@ export const AppNavBar: React.FC<AppNavBarProps> = ({
             )}
 
             <Box display="flex" alignItems="center" sx={{ gap: { xs: 0.25, sm: 1 }, flexShrink: 0 }}>
-              {country.available && isMobile && (
+              {country.available && !compact && isMobile && (
                 <Tooltip title={t('nav.search')}>
                   <IconButton
                     component={RouterLink}
@@ -197,8 +199,8 @@ export const AppNavBar: React.FC<AppNavBarProps> = ({
                 </Tooltip>
               )}
 
-              {country.available && <IconButton component={RouterLink} to={`${base}/space`} aria-label={t('explore.space')} color="inherit" sx={{ minWidth: 44, minHeight: 44 }}><PersonOutlineIcon /></IconButton>}
-              {country.available && (
+              {country.available && !compact && <IconButton component={RouterLink} to={`${base}/space`} aria-label={t('explore.space')} color="inherit" sx={{ minWidth: 44, minHeight: 44 }}><PersonOutlineIcon /></IconButton>}
+              {country.available && !compact && (
                 <IconButton
                   component={RouterLink}
                   to={`${base}/basket`}
@@ -228,8 +230,32 @@ export const AppNavBar: React.FC<AppNavBarProps> = ({
             </Box>
           </Box>
         </Toolbar>
-        {country.available && <DepartmentNav />}
+        {country.available && !compact && <DepartmentNav />}
       </AppBar>
+      {country.available && compact && (
+        <Box component="nav" aria-label={t('nav.menu')} sx={{
+          position: 'fixed', insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom)',
+          bgcolor: 'background.paper', color: 'text.secondary', zIndex: theme.zIndex.appBar,
+          borderTop: '1px solid', borderColor: 'divider', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))',
+          boxShadow: '0 -4px 18px rgba(23,51,43,.06)',
+        }}>
+          {[
+            { to: base, label: t('shop.home'), icon: <HomeOutlinedIcon /> },
+            { to: base + '/search', label: t('nav.search'), icon: <SearchIcon /> },
+            { to: base + '/deals', label: t('explore.deals'), icon: <LocalOfferOutlinedIcon /> },
+            { to: base + '/basket', label: t('shop.basket'), icon: <Badge badgeContent={basketCount} color="secondary"><ShoppingCartIcon /></Badge> },
+          ].map(({ to, label, icon }) => {
+            const selected = location.pathname.replace(/\/$/, '') === to;
+            return <Button key={to} component={RouterLink} to={to} aria-current={selected ? 'page' : undefined}
+              onClick={to === base && isHome ? handleLogoClick : undefined}
+              sx={{ minWidth: 0, minHeight: 62, flexDirection: 'column', gap: 0.25, px: 0.25, py: 0.75,
+                fontSize: '0.73rem', color: selected ? 'primary.dark' : 'text.secondary', borderRadius: 0,
+                fontWeight: selected ? 800 : 500, bgcolor: selected ? 'rgba(11,110,79,.08)' : 'transparent' }}>
+              {icon}{label}
+            </Button>;
+          })}
+        </Box>
+      )}
 
       <Menu
         id="app-navigation-menu"
@@ -239,6 +265,7 @@ export const AppNavBar: React.FC<AppNavBarProps> = ({
       >
         {country.available && (
           <Box>
+            {compact && <MenuItem onClick={() => { setMobileMenuAnchor(null); navigate(base + '/space'); }}>{t('explore.space')}</MenuItem>}
             <MenuItem onClick={() => { setMobileMenuAnchor(null); navigate(`${base}/brief`); }}>{t('brief.nav')}</MenuItem>
             <MenuItem onClick={() => { setMobileMenuAnchor(null); navigate(`${base}/guides`); }}>{t('guides.nav')}</MenuItem>
             <MenuItem onClick={() => { setMobileMenuAnchor(null); navigate(`${base}/deals`); }}>{t('explore.deals')}</MenuItem>

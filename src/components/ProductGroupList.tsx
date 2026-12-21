@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Product } from '../api/client';
 import { ProductGroup } from '../utils/productGrouping';
@@ -211,7 +211,7 @@ const ProductGroupListComponent: React.FC<ProductGroupListProps> = ({
   }
 
   return (
-    <Box className="cp-fade-up" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5 }}>
+    <Box className="cp-fade-up" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5 }}>
       {groups.map((group) => {
         const isOpen = expanded[group.key] ?? false;
         const offers = group.storeOffers;
@@ -219,7 +219,7 @@ const ProductGroupListComponent: React.FC<ProductGroupListProps> = ({
         const hasMultipleSizes =
           new Set(group.products.map((p) => p.packageSize.trim())).size > 1;
         const hasExpandableDetails = group.products.length > offers.length;
-        const showExpand = hasMultipleStores && (hasExpandableDetails || hasMultipleSizes);
+        const showExpand = hasExpandableDetails || hasMultipleSizes;
         const cheapestId = group.cheapest.id;
         const showSizeOnChips = hasMultipleSizes;
         const nextOffer = offers[1];
@@ -247,86 +247,42 @@ const ProductGroupListComponent: React.FC<ProductGroupListProps> = ({
               },
             }}
           >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
-              <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: '0.08em', lineHeight: 1.8 }}>{group.cheapest.category}</Typography>
-              {hasMultipleStores && <Chip size="small" variant="outlined" label={t(barcodeMatched(offers) ? 'evidence.barcode' : 'evidence.nameMatch')} />}
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
-              <Box
-                component={RouterLink}
-                to={productPath(country.code, group.cheapest)}
-                aria-label={t('search.openProduct').replace('{product}', group.displayName)}
-                sx={{
-                  flex: 1,
-                  minWidth: 0,
-                  cursor: 'pointer',
-                  border: 0,
-                  p: 0,
-                  bgcolor: 'transparent',
-                  color: 'inherit',
-                  textDecoration: 'none',
-                  textAlign: 'left',
-                  '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
-                }}
-              >
-                <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.3 }}>
-                  {group.displayName}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-                  {group.packageSize && `${group.packageSize} · `}
-                  {hasMultipleStores
-                    ? ` · ${t('search.storeCount').replace('{count}', String(offers.length))}`
-                    : ` · ${toSupermarketShortName(group.cheapest.store)}`}
-                </Typography>
-                {spread > 0.01 && (
-                  <Typography variant="caption" color="secondary.main" fontWeight={700} sx={{ display: 'block', mt: 0.35 }}>
-                    {t('search.saveVsNext')
-                      .replace('{amount}', formatMoney(spread, country.code))
-                      .replace('{store}', toSupermarketShortName(group.cheapest.store))}
-                  </Typography>
-                )}
-                {!hasMultipleStores && (
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35 }}>
-                    {t('search.compareAfterAdd')}
-                  </Typography>
-                )}
-              </Box>
-              <Box sx={{ display: 'flex', width: { xs: '100%', sm: 'auto' }, gap: 0.5 }}>
-                <Button
-                  size="small"
-                  variant="contained"
-                  startIcon={<CompareArrowsIcon />}
-                  onClick={() => handleAdd(group.cheapest)}
-                  aria-label={t('search.compareProduct').replace('{product}', group.displayName)}
-                  sx={{ minHeight: 44, flex: { xs: 1, sm: 'initial' }, flexShrink: 0 }}
-                >
-                  {addButtonLabel ?? t('search.addButton')}
-                </Button>
-                {showExpand && (
-                  <IconButton
-                    size="small"
-                    aria-label={t(isOpen ? 'search.collapseGroup' : 'search.expandGroup').replace('{product}', group.displayName)}
-                    aria-expanded={isOpen}
-                    aria-controls={`product-group-${group.key}`}
-                    onClick={() =>
-                      setExpanded((prev) => ({ ...prev, [group.key]: !isOpen }))
-                    }
-                    sx={{ minWidth: 44, minHeight: 44 }}
-                  >
-                    {isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-                  </IconButton>
-                )}
-              </Box>
-            </Box>
-
-            <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h5" component="p" color="primary.dark" sx={{ fontFamily: 'inherit', fontWeight: 800, mb: 0.25 }}>
-                {t('search.fromPrice').replace('{price}', formatMoney(group.cheapest.effectivePrice, country.code))}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <Avatar variant="rounded" src={getSupermarketLogo(toSupermarketShortName(group.cheapest.store))}
+                alt="" sx={{ bgcolor: '#eff6ef', width: 28, height: 28, p: 0.4, fontSize: 13, color: 'primary.dark' }}>
+                {group.cheapest.store[0]}
+              </Avatar>
+              <Typography variant="body2" color="primary.dark" fontWeight={750}>
+                {toSupermarketShortName(group.cheapest.store)}
               </Typography>
-              <UnitPrice product={group.cheapest} />
-              <OfferEvidence product={group.cheapest} />
+              {hasMultipleStores && <Chip size="small" sx={{ ml: 'auto' }} variant="outlined"
+                label={t(barcodeMatched(offers) ? 'evidence.barcode' : 'evidence.nameMatch')} />}
             </Box>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.5 }}>
+            <Box component={RouterLink} to={productPath(country.code, group.cheapest)}
+              aria-label={t('search.openProduct').replace('{product}', group.displayName)}
+              sx={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(78px,32%)', gap: 1.25,
+                color: 'inherit', textDecoration: 'none', '&:hover h3': { textDecoration: 'underline' } }}>
+              <Box>
+                <Typography component="h3" fontWeight={750} sx={{ lineHeight: 1.3, overflowWrap: 'anywhere' }}>
+                  {group.cheapest.productName}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  {[group.cheapest.packageSize, hasMultipleStores && t('search.storeCount').replace('{count}', String(offers.length))].filter(Boolean).join(' · ')}
+                </Typography>
+              </Box>
+              <Box sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>
+                <Typography component="p" color="primary.dark" sx={{ fontWeight: 850, fontSize: '1.46rem', lineHeight: 1.2 }}>
+                  {formatMoney(group.cheapest.effectivePrice, country.code)}
+                </Typography>
+                <UnitPrice product={group.cheapest} />
+              </Box>
+            </Box>
+            <OfferEvidence product={group.cheapest} />
+            {spread > 0.01 && <Typography variant="body2" color="primary.dark" fontWeight={700}>
+              {t('search.saveVsNext').replace('{amount}', formatMoney(spread, country.code))
+                .replace('{store}', toSupermarketShortName(group.cheapest.store))}
+            </Typography>}
+            {hasMultipleStores && <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
               {offers.map((product, offerIndex) => (
                 <StorePriceChip
                   key={`${product.id}-${offerIndex}`}
@@ -336,8 +292,21 @@ const ProductGroupListComponent: React.FC<ProductGroupListProps> = ({
                   onClick={() => navigate(productPath(country.code, product))}
                 />
               ))}
+            </Box>}
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.25, pt: 1.25, borderTop: '1px solid', borderColor: 'divider' }}>
+              <Button component={RouterLink} to={productPath(country.code, group.cheapest)}
+                sx={{ minHeight: 44, flex: 1 }}>{t(hasMultipleStores ? 'shop.compare' : 'shop.details')}</Button>
+              <Button variant="contained" startIcon={<AddShoppingCartIcon />} onClick={() => handleAdd(group.cheapest)}
+                aria-label={t('search.addProduct').replace('{product}', group.cheapest.productName)}
+                sx={{ minHeight: 44, flex: 1 }}>{addButtonLabel ?? t('search.addButton')}</Button>
+              {showExpand && <IconButton
+                aria-label={t(isOpen ? 'search.collapseGroup' : 'search.expandGroup').replace('{product}', group.displayName)}
+                aria-expanded={isOpen} aria-controls={`product-group-${group.key}`}
+                onClick={() => setExpanded(prev => ({ ...prev, [group.key]: !isOpen }))}
+                sx={{ minWidth: 44, minHeight: 44 }}>
+                {isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+              </IconButton>}
             </Box>
-
             <Collapse in={isOpen}>
               <Box id={`product-group-${group.key}`} sx={{ mt: 1, bgcolor: 'rgba(11, 110, 79, 0.04)', borderRadius: 1 }}>
                 {group.products.map((product, productIndex) => (

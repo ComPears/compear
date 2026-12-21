@@ -27,6 +27,7 @@ import { useBasketStore } from '../store/basketStore';
 interface ProductSearchProps {
   onAddGrocery: (grocery: Grocery) => void;
   onResetComparison?: () => void;
+  onSearching?: (active: boolean) => void;
   showEmptyGuide?: boolean;
   showRequirements?: boolean;
 }
@@ -34,6 +35,7 @@ interface ProductSearchProps {
 const ProductSearch: React.FC<ProductSearchProps> = ({
   onAddGrocery,
   onResetComparison,
+  onSearching,
   showEmptyGuide = false,
   showRequirements = false,
 }) => {
@@ -51,6 +53,9 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
   const apiCountry = country.code as ApiCountry;
   const abortControllerRef = useRef<AbortController | null>(null);
   const debouncedQuery = useDebouncedValue(searchTerm, 250);
+
+  const searching = Boolean(searchTerm.trim() || barcodeQuery);
+  useEffect(() => { onSearching?.(searching); }, [searching, onSearching]);
 
   const resetForBarcode = useCallback(() => {
     onResetComparison?.();
@@ -202,7 +207,7 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
   return (
     <Box>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'stretch' }}>
-        <Box sx={{ flex: 1, minWidth: 240 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <ProductSearchBar
             value={searchTerm}
             onChange={(value) => {
@@ -236,7 +241,7 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
                 variant="outlined"
                 color="primary"
                 onClick={() => setSearchTerm(example.query)}
-                sx={{ fontWeight: 600 }}
+                sx={{ minHeight: 44, px: 0.6, fontWeight: 600 }}
               />
             ))}
           </Box>
@@ -244,7 +249,7 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
             component={RouterLink}
             to={`/${country.code}/search`}
             size="small"
-            sx={{ px: 0, minHeight: 36 }}
+            sx={{ px: 0, minHeight: 44 }}
           >
             {t('search.browseCatalog')}
           </Button>
@@ -290,7 +295,7 @@ const ProductSearch: React.FC<ProductSearchProps> = ({
       )}
 
       {showResults && (
-        <Box sx={{ mt: 2.5, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+        <Box sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
           <Typography
             role="status"
             aria-live="polite"

@@ -89,7 +89,7 @@ describe('search to comparison and basket critical flow', () => {
     const productCard = groupTitle.closest('.MuiPaper-root');
     expect(productCard).not.toBeNull();
     const addButton = within(productCard as HTMLElement).getByRole('button', {
-      name: 'Vergelijk Test Halfvolle Melk',
+      name: 'Test Halfvolle Melk toevoegen',
     });
     fireEvent.click(addButton);
 
