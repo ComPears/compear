@@ -7,7 +7,7 @@ vi.mock('../context/CountryContext', () => ({ useCountry: () => ({ country: { co
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string) => key === 'stores.allPriceDataUnavailable'
     ? 'Fresh supermarket prices are temporarily unavailable.'
-    : 'Price data is temporarily unavailable for: {stores}. Their offers are excluded.' }),
+    : key }),
 }));
 
 const healthy: StoreInfo = { id: 'tesco', slug: 'tesco', name: 'Tesco', availability: 'available', productCount: 500 };
@@ -24,10 +24,13 @@ describe('retailer availability', () => {
     expect(isStoreAvailable(failed)).toBe(false);
     expect(isStoreAvailable({ ...healthy, availableUntil: '2020-01-01T00:00:00Z' })).toBe(false);
   });
-  it('explains the excluded retailer without claiming its prices are current', () => {
-    render(<StoreAvailabilityNotice stores={[healthy, failed]} />);
-    expect(screen.getByRole('status')).toHaveTextContent('ALDI');
-    expect(screen.getByRole('status')).not.toHaveTextContent('Tesco');
+  it('stays quiet when healthy offers remain, even with missing and retired stores', () => {
+    render(<StoreAvailabilityNotice stores={[
+      healthy,
+      { ...failed, slug: 'lidl', name: 'Lidl' },
+      { ...failed, slug: 'coop', name: 'Coop', unavailableReason: 'retailer_retired' },
+    ]} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     cleanup();
   });
   it('does not show an outage notice for healthy stores or unknown loading state', () => {
