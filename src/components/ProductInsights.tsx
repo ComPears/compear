@@ -42,6 +42,13 @@ export function ProductInsights({ product }: { product: Product }) {
     {failed && <Alert severity="warning" sx={{ mt: 2 }}>{t('alerts.error')}</Alert>}
     {features?.history && !failed && !points.length && <Typography sx={{ mt: 2 }} color="text.secondary">{t('insights.empty')}</Typography>}
     {points.length > 0 && <>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 1, mt: 2 }}>
+        {[[t('shop.low'), min], [t('shop.latest'), lastPoint.low], [t('shop.high'), max]].map(([label, amount]) =>
+          <Box key={label} sx={{ bgcolor: 'rgba(11,110,79,.06)', borderRadius: 2, px: 1, py: 1.5, overflowWrap: 'anywhere' }}>
+            <Typography variant="caption" color="text.secondary">{label}</Typography>
+            <Typography fontWeight={800} color="primary.dark">{formatMoney(Number(amount), country.code)}</Typography>
+          </Box>)}
+      </Box>
       <Box component="svg" viewBox="0 0 600 170" role="img" aria-labelledby={chartTitle} sx={{ width: '100%', height: 'auto', maxHeight: 230, mt: 2 }}>
         <title id={chartTitle}>{t('insights.title')} · {product.store} · {product.packageSize}</title>
         <line x1="25" x2="575" y1="140" y2="140" stroke="#d0d9ce" />
@@ -52,6 +59,9 @@ export function ProductInsights({ product }: { product: Product }) {
     </>}
     {features?.alerts && <Box component="form" onSubmit={event => { event.preventDefault(); void save(); }} sx={{ mt: 3, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
       <Typography component="h3" variant="h6">{t('alerts.title')}</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('alerts.subtitle')}</Typography>
+      {min > 0 && <Button sx={{ minHeight: 44, mb: 1 }} onClick={() => setTarget(min.toFixed(2))}>
+        {t('shop.useLow')} · {formatMoney(min, country.code)}
+      </Button>}
       <Stack direction={{ xs: 'column', sm: 'row' }} gap={2}>
         <TextField required type="number" label={t('alerts.target')} value={target} onChange={event => setTarget(event.target.value)} slotProps={{ htmlInput: { min: 0.01, max: 10000, step: 0.01 } }} sx={{ flex: 1 }} />
         <TextField select label={t('alerts.channel')} value={channel} onChange={event => setChannel(event.target.value as 'inapp' | 'email')} sx={{ flex: 1 }}><MenuItem value="inapp">{t('alerts.inapp')}</MenuItem><MenuItem value="email" disabled={!features.email}>{t('alerts.emailChannel')}</MenuItem></TextField>

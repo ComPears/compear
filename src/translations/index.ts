@@ -51,7 +51,7 @@ const en: Translations = {
   // Main Content
   'app.description': 'Compare observed supermarket prices, check the source and pack size, then build your shopping list.',
   'app.description.nl': 'Search or scan a product, add it to your list, and compare the same item across Dutch supermarkets.',
-  'app.description.uk': 'Search or scan a product, add it to your list, and compare the same item across Tesco, Sainsbury’s, Asda, Morrisons, Aldi and Lidl.',
+  'app.description.uk': 'Search or scan another product to compare your list across supermarkets with current prices.',
   'app.description.de': 'Compare observed German supermarket prices and check the source, pack size and purchase conditions.',
 
   'footer.liveIn': 'Live in',

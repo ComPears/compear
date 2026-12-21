@@ -89,8 +89,8 @@ describe('accessibility and translations', () => {
       />
     );
 
-    expect(screen.getAllByRole('button', { name: 'Halfvolle melk bekijken' }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'Vergelijk Halfvolle melk' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Halfvolle melk bekijken' })).toHaveAttribute('href', expect.stringContaining('/nl/products/'));
+    expect(screen.getByRole('button', { name: 'Halfvolle melk toevoegen' })).toBeInTheDocument();
     expect(screen.queryByText(/goedkoopst/i)).not.toBeInTheDocument();
   });
 });

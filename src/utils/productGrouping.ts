@@ -59,7 +59,7 @@ export function scoreRelevance(product: Product, query: string): number {
   const queryTokens = tokenize(fullQuery);
   let score = 0;
   const milkAccessory = queryTokens.length === 1 && /^(milk|melk|milch)$/.test(fullQuery) &&
-      /chocolat|chocolad|schokolad|ice cream|ice loll|ijs|eis\b|shower|douche|dusche|soap|seife|biscuit|cookie|sweets|yog[uh]?urt|joghurt/.test(product.productName.toLowerCase());
+      /reindeers?|candy|fudge|caramel|toffee|chocolat|chocolad|schokolad|ice cream|ice loll|ijs|eis\b|shower|douche|dusche|soap|seife|biscuit|cookie|sweets|yog[uh]?urt|joghurt/.test(product.productName.toLowerCase());
   if (haystack.includes(fullQuery)) {
     score += 100 + (haystack.startsWith(fullQuery) ? 10 : 0);
   }
@@ -82,6 +82,10 @@ export function scoreRelevance(product: Product, query: string): number {
   const productTokens = new Set(tokenize(product.productName));
   if (queryTokens.every((token) => productTokens.has(token))) {
     score += Math.max(8, 40 - Math.max(0, productTokens.size - queryTokens.length) * 4);
+  }
+  if (/^(milk|melk|milch)$/.test(fullQuery) && /\d\s*(?:ml|cl|l|litres?|pints?)\b/i.test(product.packageSize)) {
+    score += 60;
+    if (/skimmed|whole milk|volle melk|fettarm|vollmilch|uht|frische milch/i.test(haystack)) score += 30;
   }
   return milkAccessory ? score * 0.25 : score;
 }

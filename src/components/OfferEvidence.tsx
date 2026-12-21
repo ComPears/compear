@@ -20,7 +20,7 @@ export function OfferEvidence({ product }: { product: Product }) {
   const date = checkedDate(product.scrapedAt, country.code === 'uk' ? 'en-GB' : country.code === 'de' ? 'de-DE' : 'nl-NL');
   return <Stack direction="row" flexWrap="wrap" gap={1.5} sx={{ mt: 1 }}>
     <Typography variant="caption" color="text.secondary">{date ? t('evidence.checked').replace('{date}', date) : t('evidence.dateUnknown')}</Typography>
-    {['json_ld', 'dom_cards_json_ld'].includes(product.sourceMethod ?? '') && <Typography variant="caption" color="text.secondary">{t('evidence.jsonld')}</Typography>}
+    {['json_ld', 'dom_cards_json_ld', 'penny_jsonld'].includes(product.sourceMethod ?? '') && <Typography variant="caption" color="text.secondary">{t('evidence.jsonld')}</Typography>}
     {product.priceType === 'loyalty' && <Typography variant="caption" color="warning.dark" fontWeight={700}>{t('evidence.memberPrice')}</Typography>}
     {product.promoQuantity != null && product.promoQuantity > 1 && <Typography variant="caption" color="text.secondary">{t('evidence.multibuy').replace('{count}', String(product.promoQuantity))}</Typography>}
   </Stack>;

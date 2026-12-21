@@ -17,7 +17,7 @@ export default function StoreAvailabilityNotice({ stores }: { stores?: StoreInfo
     }).catch(() => { /* Do not claim availability when the status request fails. */ });
     return () => { cancelled = true; };
   }, [country.code, stores]);
-  const allStores = stores ?? loaded;
+  const allStores = (stores ?? loaded).filter(store => store.unavailableReason !== 'retailer_retired');
   const unavailable = allStores.filter((store) => !isStoreAvailable(store));
   if (!unavailable.length) return null;
   const allUnavailable = unavailable.length === allStores.length;

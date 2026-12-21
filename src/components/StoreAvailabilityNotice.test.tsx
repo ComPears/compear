@@ -38,4 +38,8 @@ describe('retailer availability', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     cleanup();
   });
+  it('does not describe retired retailers as temporarily unavailable', () => {
+    render(<StoreAvailabilityNotice stores={[{ ...failed, unavailableReason: 'retailer_retired' }]} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
 });

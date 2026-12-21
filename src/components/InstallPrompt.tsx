@@ -122,7 +122,7 @@ export const InstallPrompt: React.FC = () => {
     <Snackbar
       open
       anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      sx={{ px: { xs: 1, sm: 0 }, bottom: { xs: 12, sm: 24 } }}
+      sx={{ px: { xs: 1, sm: 0 }, bottom: { xs: 'calc(72px + env(safe-area-inset-bottom))', sm: 24 } }}
     >
       <Paper
         elevation={8}

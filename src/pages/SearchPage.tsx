@@ -312,7 +312,7 @@ export const SearchPage: React.FC = () => {
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <AppNavBar />
       <Container component="main" maxWidth="lg" sx={{ flex: '1 0 auto', py: { xs: 2, sm: 3 } }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3, alignItems: 'center', flexWrap: 'wrap', mb: 3, py: { xs: 1, sm: 3 } }}>
+        <Box sx={{ display: query || barcodeQuery ? 'none' : 'flex', justifyContent: 'space-between', gap: 2, alignItems: 'center', flexWrap: 'wrap', mb: 2, py: { xs: 1, sm: 3 } }}>
           <Box>
             <Typography variant="overline" color="primary.main" sx={{ letterSpacing: '0.14em' }}>{t('discovery.eyebrow')}</Typography>
             <Typography
@@ -365,7 +365,7 @@ export const SearchPage: React.FC = () => {
           sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2.5, p: { xs: 2, sm: 3 }, borderColor: '#bdd0bf', bgcolor: 'background.paper', boxShadow: '0 12px 40px rgba(20,35,28,0.04)' }}
         >
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'stretch' }}>
-            <Box sx={{ flex: 1, minWidth: 240 }}>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
               <ProductSearchBar
                 value={query}
                 onChange={(value) => {
