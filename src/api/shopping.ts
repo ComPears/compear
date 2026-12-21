@@ -24,8 +24,18 @@ export interface HistoryPoint { date: string; low: number; high: number; observe
 export async function searchBrief(request: string, country: ApiCountry, constraints?: Constraint[], stores?: string[], signal?: AbortSignal, offsets?: BriefResponse['offsets']): Promise<BriefResponse> {
   return (await api.post('/shopping/search', { request, constraints, stores, offsets }, { params: { country }, signal })).data;
 }
-export async function fetchGuides(country: ApiCountry): Promise<GuideSummary[]> { return (await api.get('/shopping/guides', { params: { country } })).data; }
-export async function fetchGuide(slug: string, country: ApiCountry, signal?: AbortSignal): Promise<ShoppingGuide> { return (await api.get(`/shopping/guides/${encodeURIComponent(slug)}`, { params: { country }, signal })).data; }
+export async function fetchGuides(country: ApiCountry, signal?: AbortSignal): Promise<GuideSummary[]> {
+  const { data } = await api.get<GuideSummary[]>('/shopping/guides', { params: { country }, signal });
+  if (!Array.isArray(data) || data.some(item => typeof item?.slug !== 'string')) {
+    throw new Error('Invalid guide list');
+  }
+  return data;
+}
+export async function fetchGuide(slug: string, country: ApiCountry, signal?: AbortSignal): Promise<ShoppingGuide> {
+  const { data } = await api.get<ShoppingGuide>(`/shopping/guides/${encodeURIComponent(slug)}`, { params: { country }, signal });
+  if (data?.slug !== slug || !Array.isArray(data.products)) throw new Error('Invalid shopping guide');
+  return data;
+}
 export async function fetchInsightsFeatures(): Promise<InsightsFeatures> {
   try { return (await api.get('/insights/features')).data; }
   catch { return { history: false, alerts: false, email: false, retentionDays: 180 }; }

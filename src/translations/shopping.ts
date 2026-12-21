@@ -1,5 +1,12 @@
+export function guideCount(t: (key: string) => string, kind: 'offers' | 'stores', count: number) {
+  return t(`guides.${kind}${count === 1 ? 'One' : ''}`).replace('{count}', String(count));
+}
+
 export const shoppingCopy = {
   en: {
+    'guides.loadError': 'We couldn’t load the latest prices.',
+    'guides.offersOne': '1 sampled offer', 'guides.storesOne': '1 retailer',
+    'guides.search': 'Search for {topic}',
     'brief.page': 'Showing {from}–{to} of {total}', 'brief.previous': 'Previous', 'brief.next': 'Next',
     'privacy.watches': 'If background price watch is enabled and you explicitly save a watch, the server stores your anonymous identifier, retailer listing, target and notifications. Email watches also store your address and use Resend for confirmation and delivery. Stopping a watch clears its email address immediately. Notifications and price observations are retained for up to 180 days; stopped watches are removed after 30 days and unconfirmed requests after two days during scheduled cleanup. Clearing browser data does not stop server watches: stop them in Price watch, or use the email cancellation link.',
     'labels.proteinG': 'Protein', 'labels.sugarG': 'Sugar', 'labels.fiberG': 'Fibre', 'labels.fatG': 'Fat', 'labels.serving': 'retailer serving',
@@ -46,6 +53,9 @@ export const shoppingCopy = {
     'alerts.done': 'Your request has been saved.', 'alerts.invalid': 'This link is invalid or expired.',
   },
   nl: {
+    'guides.loadError': 'De actuele prijzen konden niet worden geladen.',
+    'guides.offersOne': '1 bekeken aanbieding', 'guides.storesOne': '1 winkel',
+    'guides.search': 'Zoeken naar {topic}',
     'brief.page': '{from}–{to} van {total}', 'brief.previous': 'Vorige', 'brief.next': 'Volgende',
     'privacy.watches': 'Als prijswacht op de achtergrond is ingeschakeld en je bewust een melding opslaat, bewaart de server je anonieme ID, winkelartikel, richtprijs en meldingen. E-mailmeldingen bewaren ook je adres en gebruiken Resend voor bevestiging en bezorging. Stoppen wist het e-mailadres direct. Meldingen en prijswaarnemingen blijven maximaal 180 dagen bewaard; gestopte prijswachten worden na 30 dagen verwijderd en onbevestigde aanvragen na twee dagen bij geplande opschoning. Browsergegevens wissen stopt servermeldingen niet: stop ze in Prijswacht of via de annuleerlink in de e-mail.',
     'labels.proteinG': 'Eiwit', 'labels.sugarG': 'Suiker', 'labels.fiberG': 'Vezels', 'labels.fatG': 'Vet', 'labels.serving': 'winkelportie',
@@ -77,6 +87,9 @@ export const shoppingCopy = {
     'alerts.nav': 'Prijswacht', 'alerts.title': 'Laat je richtprijs het werk doen.', 'alerts.subtitle': 'Volg een winkelartikel en krijg een signaal als de standaard-verpakkingsprijs je doel bereikt.', 'alerts.target': 'Richtprijs per verpakking', 'alerts.email': 'E-mailadres', 'alerts.channel': 'Ontvangst', 'alerts.inapp': 'Inbox in de app', 'alerts.emailChannel': 'E-mail (bevestiging nodig)', 'alerts.consent': 'Ik wil deze prijsmelding. E-mail vereist bevestiging en kan altijd worden gestopt.', 'alerts.create': 'Volg dit artikel', 'alerts.created': 'Melding opgeslagen. Bevestig de e-mail als je daarvoor koos.', 'alerts.saved': 'Jouw prijswachten', 'alerts.inbox': 'Prijssignalen', 'alerts.none': 'Nog geen prijswachten. Open een product om een richtprijs in te stellen.', 'alerts.disable': 'Stop volgen', 'alerts.pending': 'Wacht op e-mailbevestiging', 'alerts.active': 'Wordt gevolgd', 'alerts.disabled': 'Gestopt', 'alerts.resend': 'Bevestiging opnieuw sturen', 'alerts.read': 'Markeer gelezen', 'alerts.error': 'Prijswacht is tijdelijk niet beschikbaar. Controleer opgeslagen meldingen voor je opnieuw probeert.', 'alerts.device': 'Privétoegang is gekoppeld aan de anonieme gegevens in deze browser. Wissen van browsergegevens kan toegang verwijderen. E-maillinks kunnen een melding nog stoppen.', 'alerts.confirm': 'Bevestig e-mailmelding', 'alerts.unsubscribe': 'Stop deze e-mailmelding', 'alerts.actionHint': 'Ga alleen verder als je deze actie hebt aangevraagd. De link openen verandert nog niets.', 'alerts.done': 'Je verzoek is opgeslagen.', 'alerts.invalid': 'Deze link is ongeldig of verlopen.',
   },
   de: {
+    'guides.loadError': 'Die aktuellen Preise konnten nicht geladen werden.',
+    'guides.offersOne': '1 Angebot in der Stichprobe', 'guides.storesOne': '1 Händler',
+    'guides.search': 'Produktsuche: {topic}',
     'brief.page': '{from}–{to} von {total}', 'brief.previous': 'Zurück', 'brief.next': 'Weiter',
     'privacy.watches': 'Wenn die Hintergrund-Preiswache aktiviert ist und du eine Beobachtung ausdrücklich speicherst, speichert der Server anonyme Kennung, Händlerangebot, Zielpreis und Meldungen. E-Mail-Beobachtungen speichern zusätzlich deine Adresse und nutzen Resend für Bestätigung und Zustellung. Stoppen entfernt die E-Mail-Adresse sofort. Meldungen und Preisbeobachtungen bleiben bis zu 180 Tage gespeichert; gestoppte Beobachtungen werden nach 30 Tagen, unbestätigte Anfragen nach zwei Tagen bei der geplanten Bereinigung entfernt. Das Löschen von Browserdaten stoppt Servermeldungen nicht: in der Preiswache oder über den Abmeldelink in der E-Mail stoppen.',
     'labels.proteinG': 'Eiweiß', 'labels.sugarG': 'Zucker', 'labels.fiberG': 'Ballaststoffe', 'labels.fatG': 'Fett', 'labels.serving': 'Händlerportion',
