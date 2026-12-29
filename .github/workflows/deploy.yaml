@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact dependency merge on main
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -14,6 +20,7 @@ concurrency:
 
 jobs:
   shared_ci:
+    if: github.event_name != 'workflow_dispatch' || (github.ref == 'refs/heads/main' && inputs.expected_sha == github.sha)
     name: Frontend shared CI
     uses: ComPears/automation/.github/workflows/node-ci.yml@e27b57eb4038516d2c8d2569e246f1252d2752b7 # v1.0.0
     with:
@@ -41,8 +48,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     if: >-
-      github.event_name == 'push' ||
-      (github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+      ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
       pull-requests: write
@@ -50,6 +57,8 @@ jobs:
     steps:
       - name: Checkout deployment configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Download verified production artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -62,6 +71,12 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - name: Reject stale production artifacts
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+
       - name: Deploy to Netlify
         id: netlify_deploy
         env:
@@ -69,7 +84,7 @@ jobs:
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
           prod_flag=""
-          if [ "${{ github.event_name }}" = "push" ]; then prod_flag="--prod"; fi
+          if [ "${{ github.event_name }}" != "pull_request" ]; then prod_flag="--prod"; fi
           npx --yes netlify-cli@27.0.1 deploy \
             --no-build \
             --dir dist \
@@ -78,6 +93,20 @@ jobs:
             $prod_flag \
             --json > deploy_output.json
           jq . deploy_output.json
+
+      - name: Verify the deployed bundle in each country
+        if: github.event_name != 'pull_request'
+        run: |
+          bundle=$(grep -Eo '/assets/index-[[:alnum:]_-]+\.js' dist/index.html | head -1)
+          test -n "$bundle"
+          for country in uk nl de; do
+            for attempt in {1..15}; do
+              if page=$(curl -fsSL --max-time 12 "https://compears.shop/$country/") && grep -Fq "$bundle" <<< "$page"; then break; fi
+              if [ "$attempt" -eq 15 ]; then echo "::error::Bundle not live in $country"; exit 1; fi
+              sleep 5
+            done
+          done
+          curl -fsS --max-time 20 --retry 2 -o /dev/null "https://compears.shop$bundle"
 
       - name: Publish preview URL
         if: github.event_name == 'pull_request'
