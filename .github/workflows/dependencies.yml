@@ -26,7 +26,7 @@ jobs:
       pull-requests: write
       checks: read
       statuses: read
-    uses: ComPears/automation/.github/workflows/dependency-merge.yml@15831f74d4311e0ef501bba586c1b2cab365629c
+    uses: ComPears/automation/.github/workflows/dependency-merge.yml@e5c561836797b37fa6abb9fb7ac117528142e7da
     with:
       policy_sha: 15831f74d4311e0ef501bba586c1b2cab365629c
 
