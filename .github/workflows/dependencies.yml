@@ -1,7 +1,7 @@
 name: Guarded dependency updates
 on:
   workflow_run:
-    workflows: ['Validate and deploy webapp', 'CodeQL']
+    workflows: ['Validate and deploy webapp', 'CodeQL', 'Dependency review signal']
     types: [completed]
     branches: ['dependabot/**']
   workflow_dispatch:
@@ -26,9 +26,9 @@ jobs:
       pull-requests: write
       checks: read
       statuses: read
-    uses: ComPears/automation/.github/workflows/dependency-merge.yml@a6067fdc0bb00850abcdfd699825e62c327c3a0f
+    uses: ComPears/automation/.github/workflows/dependency-merge.yml@15831f74d4311e0ef501bba586c1b2cab365629c
     with:
-      policy_sha: a6067fdc0bb00850abcdfd699825e62c327c3a0f
+      policy_sha: 15831f74d4311e0ef501bba586c1b2cab365629c
 
   release:
     needs: gate
