@@ -26,9 +26,11 @@ jobs:
       pull-requests: write
       checks: read
       statuses: read
-    uses: ComPears/automation/.github/workflows/dependency-merge.yml@15831f74d4311e0ef501bba586c1b2cab365629c
+    uses: ComPears/automation/.github/workflows/dependency-merge.yml@3ff7c872f91156aba6d0a5830289aab1360ce982
     with:
-      policy_sha: 15831f74d4311e0ef501bba586c1b2cab365629c
+      policy_sha: 3ff7c872f91156aba6d0a5830289aab1360ce982
+      # Only verified npm patch/minor updates. If Actions cannot approve, wait for a human.
+      approve_frontend: true
 
   release:
     needs: gate
